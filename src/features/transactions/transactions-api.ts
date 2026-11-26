@@ -1,18 +1,53 @@
 import { getApiBaseUrl } from "@/lib/api-config";
 import { getAccessToken } from "@/lib/storage";
 
-export type ApiTransactionType = "INCOME" | "EXPENSE" | "TRANSFER";
+export type ApiTransactionType =
+  | "INCOME"
+  | "EXPENSE"
+  | "TRANSFER"
+  | "INVESTMENT"
+  | "BORROW"
+  | "BORROW_REPAYMENT"
+  | "LEND"
+  | "LEND_REPAYMENT";
 
 export interface CreateTransactionInput {
   accountId: string;
-  categoryId?: string;
+  categoryId?: string | null;
   toAccountId?: string;
   type: ApiTransactionType;
   amount: number;
   transactionDate: string;
   merchant?: string;
+  counterpartyName?: string;
+  parentTransactionId?: string;
   note?: string;
   tags?: string[];
+}
+
+export interface OpenDebtRecord {
+  id: string;
+  type: "BORROW" | "LEND";
+  counterpartyName: string;
+  amount: number;
+  remainingAmount: number;
+  settlementStatus: "OPEN" | "PARTIAL";
+  transactionDate: string;
+  accountId: string;
+  accountName: string | null;
+  note: string | null;
+}
+
+export interface OpenDebtCounterpartySummary {
+  counterpartyName: string;
+  type: "BORROW" | "LEND";
+  totalOutstanding: number;
+  openCount: number;
+}
+
+export interface OpenDebtsResponse {
+  records: OpenDebtRecord[];
+  byCounterparty: OpenDebtCounterpartySummary[];
 }
 
 export interface ApiTransaction {
@@ -177,4 +212,40 @@ export async function createTransaction(input: CreateTransactionInput): Promise<
   }
 
   if (typeof window !== "undefined") window.dispatchEvent(new Event("transactions:created"));
+}
+
+export async function fetchOpenDebts(
+  type: "BORROW" | "LEND",
+): Promise<OpenDebtsResponse> {
+  const token = getAccessToken();
+  if (!token) throw new Error("Your session has expired. Please sign in again.");
+
+  let response: Response;
+  try {
+    response = await fetch(
+      `${getApiBaseUrl()}/transactions/debts/open?type=${type}`,
+      {
+        headers: {
+          Accept: "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+  } catch {
+    throw new Error("Cannot connect to the transaction server. Check that the backend is running.");
+  }
+
+  const body = (await response.json().catch(() => undefined)) as
+    | OpenDebtsResponse
+    | { message?: string }
+    | undefined;
+  if (!response.ok) {
+    throw new Error(
+      typeof body === "object" && body && "message" in body
+        ? String(body.message)
+        : `Unable to load open debts (${response.status}).`,
+    );
+  }
+
+  return body as OpenDebtsResponse;
 }

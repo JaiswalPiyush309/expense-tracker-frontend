@@ -6,6 +6,8 @@ export type TransactionType =
   | "lending"
   | "borrowing";
 
+export type DebtMode = "new" | "repay";
+
 export interface BankAccountOption {
   id: string;
   bankName: string;
@@ -38,6 +40,9 @@ export interface AttachedInvoice {
 
 export interface AddTransactionFormValues {
   type: TransactionType;
+  debtMode: DebtMode;
+  parentTransactionId: string;
+  repaymentTargetKey: string;
   amount: number;
   title: string;
   date: string;

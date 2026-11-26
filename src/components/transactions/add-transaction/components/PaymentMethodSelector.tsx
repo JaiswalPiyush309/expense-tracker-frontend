@@ -5,19 +5,23 @@ import React from "react";
 interface PaymentMethodSelectorProps {
   merchant: string;
   isAutoTagged: boolean;
+  label?: string;
+  placeholder?: string;
   onChange: (merchant: string) => void;
 }
 
 export function PaymentMethodSelector({
   merchant,
   isAutoTagged,
+  label = "Merchant / Recipient",
+  placeholder = "Merchant or Recipient legal name",
   onChange,
 }: PaymentMethodSelectorProps) {
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between">
         <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-          Merchant / Recipient
+          {label}
         </label>
         {isAutoTagged && (
           <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
@@ -41,7 +45,7 @@ export function PaymentMethodSelector({
           type="text"
           value={merchant}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="Merchant or Recipient legal name"
+          placeholder={placeholder}
           className="w-full bg-transparent text-xs font-medium text-slate-800 outline-none dark:text-slate-200"
         />
       </div>

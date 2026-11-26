@@ -32,6 +32,9 @@ export default function AddTransactionDialog({
     categories,
     categoriesLoading,
     categoriesError,
+    openDebts,
+    openDebtsLoading,
+    openDebtsError,
     isDetailsExpanded,
     setIsDetailsExpanded,
     isLedgerValid,
@@ -39,6 +42,8 @@ export default function AddTransactionDialog({
     submitError,
     updateField,
     setTransactionType,
+    setDebtMode,
+    selectRepaymentTarget,
     addQuickAmount,
     clearAmount,
     addTag,
@@ -121,6 +126,7 @@ export default function AddTransactionDialog({
           <TransactionAmountInput
             amount={values.amount}
             type={values.type}
+            debtMode={values.debtMode}
             accountShortLabel={selectedAccount?.shortLabel ?? "Account"}
             onChange={(val) => updateField("amount", val)}
             onQuickAdd={addQuickAmount}
@@ -133,6 +139,11 @@ export default function AddTransactionDialog({
             isDetailsExpanded={isDetailsExpanded}
             onToggleDetails={() => setIsDetailsExpanded((prev) => !prev)}
             updateField={updateField}
+            onDebtModeChange={setDebtMode}
+            onSelectRepaymentTarget={selectRepaymentTarget}
+            openDebts={openDebts}
+            openDebtsLoading={openDebtsLoading}
+            openDebtsError={openDebtsError}
             accounts={accounts}
             accountsLoading={accountsLoading}
             accountsError={accountsError}

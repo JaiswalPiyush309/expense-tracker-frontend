@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import { QUICK_ADD_AMOUNTS, TRANSACTION_TYPES } from "../model/data";
-import { TransactionType } from "../model/types";
+import { DebtMode, TransactionType } from "../model/types";
 import { formatINRNumber } from "../model/utils";
 
 interface TransactionAmountInputProps {
   amount: number;
   type: TransactionType;
+  debtMode?: DebtMode;
   accountShortLabel: string;
   onChange: (value: number) => void;
   onQuickAdd: (delta: number) => void;
@@ -17,6 +18,7 @@ interface TransactionAmountInputProps {
 export function TransactionAmountInput({
   amount,
   type,
+  debtMode = "new",
   accountShortLabel,
   onChange,
   onQuickAdd,
@@ -28,10 +30,25 @@ export function TransactionAmountInput({
   const typeMeta =
     TRANSACTION_TYPES.find((t) => t.id === type) ?? TRANSACTION_TYPES[0];
 
+  const badgeTextPrefix =
+    type === "borrowing"
+      ? debtMode === "repay"
+        ? "→ Repay from"
+        : "← Borrow into"
+      : type === "lending"
+        ? debtMode === "repay"
+          ? "← Receive into"
+          : "→ Lend from"
+        : typeMeta.badgeTextPrefix;
+
   const badgeTone =
-    type === "expense"
+    type === "expense" ||
+    (type === "borrowing" && debtMode === "repay") ||
+    (type === "lending" && debtMode === "new")
       ? "bg-rose-100/80 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300"
-      : type === "income"
+      : type === "income" ||
+          (type === "borrowing" && debtMode === "new") ||
+          (type === "lending" && debtMode === "repay")
         ? "bg-emerald-100/80 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
         : "bg-indigo-100/80 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300";
 
@@ -44,7 +61,7 @@ export function TransactionAmountInput({
         <span
           className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${badgeTone}`}
         >
-          {typeMeta.badgeTextPrefix} {accountShortLabel}
+          {badgeTextPrefix} {accountShortLabel}
         </span>
       </div>
 

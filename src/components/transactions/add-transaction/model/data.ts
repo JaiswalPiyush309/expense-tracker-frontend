@@ -19,6 +19,9 @@ export const QUICK_ADD_AMOUNTS = [100, 500, 1000, 2000, 5000];
 export function createInitialTransactionForm(type: TransactionType = "expense"): AddTransactionFormValues {
   return {
     type,
+    debtMode: "new",
+    parentTransactionId: "",
+    repaymentTargetKey: "",
     amount: 0,
     title: "",
     date: "",
