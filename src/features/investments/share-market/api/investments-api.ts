@@ -12,6 +12,14 @@ export interface KpiData {
   todaysPnl: number | null;
   activePositionsCount: number;
   closedPositionsCount: number;
+  totalMtfInterest: number;
+  buyCharges: number;
+  sellCharges: number;
+  totalTradeCharges: number;
+  totalDividends: number;
+  mtfBorrowedOutstanding: number;
+  mtfOpenLoansCount: number;
+  netReturnsAfterCosts: number;
 }
 
 export interface AssetAllocationResponse {
