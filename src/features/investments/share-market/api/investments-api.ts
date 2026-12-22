@@ -117,6 +117,19 @@ export interface CreateInvestmentTransactionInput {
   broker?: string;
 }
 
+export interface MtfInterestTransactionItem {
+  id: string;
+  amount: number;
+  tradeDate: string;
+  broker: string;
+  accountId: string | null;
+  account: {
+    id: string;
+    name: string;
+    accountNumberLast4: string | null;
+  } | null;
+}
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function authHeaders(): HeadersInit {
@@ -203,6 +216,22 @@ export async function importGrowwTrades(file: File, accountId?: string): Promise
 
   const payload = (await res.json()) as { data: GrowwImportResult };
   return payload.data;
+}
+
+export async function fetchMtfInterestTransactions(): Promise<MtfInterestTransactionItem[]> {
+  const url = `${getApiBaseUrl()}/investments/mtf-interest`;
+  let res: Response;
+  try {
+    res = await fetch(url, { headers: authHeaders() });
+  } catch {
+    throw new Error("Unable to reach the server. Please check your connection.");
+  }
+  if (!res.ok) {
+    throw new Error(
+      `Failed to load MTF interest entries (${res.status}). Please try again.`,
+    );
+  }
+  return res.json() as Promise<MtfInterestTransactionItem[]>;
 }
 
 export async function createInvestmentTransaction(

@@ -2,6 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchAllTransactions, type ApiTransaction } from "@/features/transactions/transactions-api";
+import {
+  fetchMtfInterestTransactions,
+  type MtfInterestTransactionItem,
+} from "@/features/investments/share-market/api/investments-api";
 import { ExpenseTransactionRow, ExpensesSubTabId } from "../types";
 
 const categoryColors = [
@@ -30,8 +34,53 @@ function paymentRailType(value: string): ExpenseTransactionRow["paymentRailType"
   return "bbps";
 }
 
-function toExpenseRow(transaction: ApiTransaction): ExpenseTransactionRow {
-  const category = transaction.category?.name || "Uncategorized";
+function isMtfInterestText(merchant: string | null | undefined, note: string | null | undefined) {
+  const combined = `${merchant ?? ""} ${note ?? ""}`;
+  return /mtf.*interest/i.test(combined);
+}
+
+function sameAmountAndTimestamp(
+  txAmount: number,
+  txDate: string,
+  mtfAmount: number,
+  mtfDate: string,
+) {
+  return (
+    Math.abs(txAmount - mtfAmount) < 0.005 &&
+    new Date(txDate).getTime() === new Date(mtfDate).getTime()
+  );
+}
+
+function toMtfExpenseRow(
+  entry: MtfInterestTransactionItem,
+  categoryLabel: string,
+): ExpenseTransactionRow {
+  const color = categoryColors[Math.abs(categoryLabel.length) % categoryColors.length];
+  return {
+    id: `inv-mtf-${entry.id}`,
+    transactionDate: entry.tradeDate,
+    date: formatDate(entry.tradeDate),
+    time: formatTime(entry.tradeDate),
+    merchantTitle: entry.broker || "Groww",
+    merchantSubtitle: "MTF interest (Share Market)",
+    iconType: "bag",
+    iconBg: "bg-rose-50 dark:bg-rose-500/15",
+    iconColor: "text-rose-600 dark:text-rose-400",
+    categoryEnvelope: categoryLabel,
+    categoryDotColor: color.dot,
+    paymentRail: "Investment ledger",
+    paymentRailType: paymentRailType("Investment ledger"),
+    sourceAccount: entry.account
+      ? `${entry.account.name}${entry.account.accountNumberLast4 ? ` ••${entry.account.accountNumberLast4}` : ""}`
+      : "Investment ledger",
+    hasReceipt: false,
+    amount: Number(entry.amount),
+    status: "Paid",
+  };
+}
+
+function toExpenseRow(transaction: ApiTransaction, categoryOverride?: string): ExpenseTransactionRow {
+  const category = categoryOverride || transaction.category?.name || "Uncategorized";
   const rail = transaction.tags?.[0] || "Account transaction";
   const color = categoryColors[Math.abs(category.length) % categoryColors.length];
   return {
@@ -57,6 +106,49 @@ function toExpenseRow(transaction: ApiTransaction): ExpenseTransactionRow {
   };
 }
 
+function mergeExpensesWithMtfInterest(
+  expenseTransactions: ApiTransaction[],
+  mtfInterestEntries: MtfInterestTransactionItem[],
+): ExpenseTransactionRow[] {
+  const existingGrowwMtfCategory = expenseTransactions.find(
+    (tx) => tx.category?.name?.trim().toLowerCase() === "groww mtf",
+  )?.category?.name;
+  const growwMtfLabel = existingGrowwMtfCategory || "Groww MTF";
+
+  const matchedExpenseIds = new Set<string>();
+  const unpairedMtfEntries: MtfInterestTransactionItem[] = [];
+
+  for (const mtf of mtfInterestEntries) {
+    const mtfAmount = Number(mtf.amount);
+    if (!Number.isFinite(mtfAmount) || mtfAmount <= 0) continue;
+
+    const match = expenseTransactions.find(
+      (tx) =>
+        !matchedExpenseIds.has(tx.id) &&
+        sameAmountAndTimestamp(Number(tx.amount), tx.transactionDate, mtfAmount, mtf.tradeDate),
+    );
+    if (match) {
+      matchedExpenseIds.add(match.id);
+    } else {
+      unpairedMtfEntries.push(mtf);
+    }
+  }
+
+  const transactionRows = expenseTransactions.map((tx) => {
+    const isUncategorized = !tx.category?.name || tx.category.name === "Uncategorized";
+    const shouldReclassify =
+      isUncategorized &&
+      (matchedExpenseIds.has(tx.id) || isMtfInterestText(tx.merchant, tx.note));
+    return toExpenseRow(tx, shouldReclassify ? growwMtfLabel : undefined);
+  });
+
+  const investmentRows = unpairedMtfEntries.map((entry) =>
+    toMtfExpenseRow(entry, growwMtfLabel),
+  );
+
+  return [...transactionRows, ...investmentRows];
+}
+
 export function useExpensesLedger() {
   const [expenses, setExpenses] = useState<ExpenseTransactionRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -78,8 +170,14 @@ export function useExpensesLedger() {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const transactions = await fetchAllTransactions();
-      setExpenses(transactions.filter((transaction) => transaction.type === "EXPENSE").map(toExpenseRow));
+      const [transactions, mtfInterestEntries] = await Promise.all([
+        fetchAllTransactions(),
+        fetchMtfInterestTransactions().catch(() => [] as MtfInterestTransactionItem[]),
+      ]);
+      const expenseTransactions = transactions.filter(
+        (transaction) => transaction.type === "EXPENSE",
+      );
+      setExpenses(mergeExpensesWithMtfInterest(expenseTransactions, mtfInterestEntries));
     } catch (error) {
       setLoadError(error instanceof Error ? error.message : "Unable to load expenses.");
     } finally {
