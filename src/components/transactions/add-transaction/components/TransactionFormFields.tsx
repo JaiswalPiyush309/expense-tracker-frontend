@@ -191,7 +191,7 @@ export function TransactionFormFields({
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2.5 focus-within:border-indigo-500 focus-within:bg-white dark:border-slate-800 dark:bg-slate-900/60">
+        <div className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-slate-50/60 px-3 py-2.5 focus-within:border-indigo-500 focus-within:bg-white dark:border-slate-800 dark:bg-slate-900/60 dark:focus-within:bg-slate-900/60">
           <svg
             className="h-4 w-4 shrink-0 text-slate-400"
             viewBox="0 0 24 24"
