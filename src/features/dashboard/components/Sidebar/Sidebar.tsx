@@ -24,7 +24,7 @@ export default function Sidebar({ mobileOpen, onMobileClose }: SidebarProps) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-[width,transform] duration-200 dark:border-slate-800 dark:bg-slate-950 md:static md:z-auto md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-slate-200 bg-white transition-[width,transform] duration-200 dark:border-slate-800 dark:bg-slate-950 md:sticky md:top-0 md:z-auto md:h-screen md:shrink-0 md:translate-x-0 ${
           collapsed ? "md:w-18" : "md:w-64"
         } ${
           mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
