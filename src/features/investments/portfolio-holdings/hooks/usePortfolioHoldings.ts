@@ -110,7 +110,7 @@ export function usePortfolioHoldings() {
     setActiveScripIdState(null);
     fetchHoldings()
       .then((data) => {
-        const mapped = data.map(toHoldingRow);
+        const mapped = data.map(toHoldingRow).filter((h) => h.qty > 0);
         const totalCurrentValue = mapped.reduce((sum, h) => sum + h.currentValue, 0);
         const weighted = mapped.map((h) => ({
           ...h,
