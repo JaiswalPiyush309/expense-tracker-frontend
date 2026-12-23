@@ -157,7 +157,8 @@ export function MasterTransactionsTable({
               <th className="py-3 px-3">TYPE</th>
               <th className="py-3 px-3">CATEGORY ENVELOPE</th>
               <th className="py-3 px-3">ACCOUNT / ROUTE</th>
-              <th className="py-3 pr-4 pl-3">RAIL &amp; REF ID</th>
+              <th className="py-3 px-3">RAIL &amp; REF ID</th>
+              <th className="py-3 pr-4 pl-3 text-right">AMOUNT</th>
             </tr>
           </thead>
 
@@ -237,13 +238,37 @@ export function MasterTransactionsTable({
                   </td>
 
                   {/* Rail & Ref ID */}
-                  <td className="whitespace-nowrap py-3.5 pr-4 pl-3">
+                  <td className="whitespace-nowrap py-3.5 px-3">
                     <div className="font-bold text-slate-800 dark:text-slate-200">
                       {row.railName}
                     </div>
                     <div className="font-mono text-[10px] text-slate-400">
                       {row.railRef}
                     </div>
+                  </td>
+
+                  {/* Amount */}
+                  <td className="whitespace-nowrap py-3.5 pr-4 pl-3 text-right tabular-nums">
+                    <span
+                      className={`font-bold ${
+                        row.direction === "IN"
+                          ? "text-emerald-600 dark:text-emerald-400"
+                          : row.direction === "OUT"
+                            ? "text-rose-600 dark:text-rose-400"
+                            : "text-slate-700 dark:text-slate-200"
+                      }`}
+                    >
+                      {row.direction === "IN"
+                        ? "+"
+                        : row.direction === "OUT"
+                          ? "-"
+                          : ""}
+                      ₹
+                      {Number(row.amount).toLocaleString("en-IN", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}
+                    </span>
                   </td>
                 </tr>
               );
