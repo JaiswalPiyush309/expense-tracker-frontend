@@ -125,7 +125,7 @@ export const sidebarGroups: SidebarGroup[] = [
       },
       {
         label: "Profit & Loss",
-        href: "/dashboard/share-market/profit-loss",
+        href: "/investments/profit-loss",
         icon: TrendingUp,
       },
       {

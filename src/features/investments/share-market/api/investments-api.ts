@@ -130,6 +130,40 @@ export interface MtfInterestTransactionItem {
   } | null;
 }
 
+export interface ProfitLossTradeItem {
+  id: string;
+  tradeDate: string;
+  tickerSymbol: string;
+  companyName: string;
+  segment: string;
+  broker: string;
+  quantity: number;
+  buyAvgPrice: number | null;
+  buyCost: number | null;
+  sellPrice: number;
+  sellValue: number;
+  chargesAndTaxes: number;
+  grossPnl: number | null;
+  netPnl: number | null;
+  returnPercent: number | null;
+}
+
+export interface ProfitLossSummary {
+  totalTrades: number;
+  winningTrades: number;
+  losingTrades: number;
+  totalSellValue: number;
+  totalBuyCost: number;
+  totalGrossPnl: number;
+  totalChargesAndTaxes: number;
+  totalNetPnl: number;
+}
+
+export interface ProfitLossResponse {
+  summary: ProfitLossSummary;
+  trades: ProfitLossTradeItem[];
+}
+
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function authHeaders(): HeadersInit {
@@ -232,6 +266,22 @@ export async function fetchMtfInterestTransactions(): Promise<MtfInterestTransac
     );
   }
   return res.json() as Promise<MtfInterestTransactionItem[]>;
+}
+
+export async function fetchProfitLoss(): Promise<ProfitLossResponse> {
+  const url = `${getApiBaseUrl()}/investments/profit-loss`;
+  let res: Response;
+  try {
+    res = await fetch(url, { headers: authHeaders() });
+  } catch {
+    throw new Error("Unable to reach the server. Please check your connection.");
+  }
+  if (!res.ok) {
+    throw new Error(
+      `Failed to load profit & loss data (${res.status}). Please try again.`,
+    );
+  }
+  return res.json() as Promise<ProfitLossResponse>;
 }
 
 export async function createInvestmentTransaction(
