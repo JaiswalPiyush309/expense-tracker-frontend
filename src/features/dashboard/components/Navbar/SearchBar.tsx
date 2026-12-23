@@ -50,7 +50,8 @@ export function SearchBar({
         className={cn(
           "h-10 w-full rounded-xl border border-line bg-surface-muted/60 pl-10 text-sm text-ink",
           "placeholder:text-muted outline-none transition-all",
-          "focus:border-accent focus:bg-surface focus:ring-2 focus:ring-accent/20",
+          "dark:border-transparent dark:bg-white/[0.05] dark:focus:bg-white/[0.08]",
+          "focus:border-accent focus:bg-surface focus:ring-2 focus:ring-accent/20 dark:focus:border-indigo-500/40",
           shortcut ? "pr-12" : "pr-4",
         )}
       />

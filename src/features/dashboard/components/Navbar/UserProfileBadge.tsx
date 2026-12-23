@@ -44,8 +44,8 @@ export function UserProfileBadge({
       aria-haspopup={onClick ? "menu" : undefined}
       aria-expanded={onClick ? isExpanded : undefined}
       className={[
-        "min-w-0 justify-start gap-2.5",
-        "px-2! py-1! text-left",
+        "h-10 min-w-0 justify-start gap-2.5 rounded-xl",
+        "px-2! py-0! text-left",
         className,
       ]
         .filter(Boolean)

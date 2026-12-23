@@ -28,7 +28,7 @@ export function DateRangeSelector({
       aria-haspopup={onClick ? "dialog" : undefined}
       aria-expanded={onClick ? isExpanded : undefined}
       className={cn(
-        "shrink-0 gap-2.5 whitespace-nowrap rounded-xl border border-accent/20 bg-accent-soft/40",
+        "h-10 shrink-0 gap-2.5 whitespace-nowrap rounded-xl border border-accent/20 bg-accent-soft/40",
         "px-2.5 hover:bg-accent-soft/70 xl:px-3.5",
         className,
       )}

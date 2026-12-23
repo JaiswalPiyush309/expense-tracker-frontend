@@ -137,7 +137,7 @@ export function Navbar({ onMenuToggle }: NavbarProps) {
           size="sm"
           onClick={handleLogout}
           aria-label="Logout"
-          className="shrink-0 gap-1.5 whitespace-nowrap px-2.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
+          className="h-10 shrink-0 gap-1.5 whitespace-nowrap rounded-xl px-2.5 text-slate-500 hover:bg-rose-50 hover:text-rose-600 dark:text-slate-400 dark:hover:bg-rose-500/10 dark:hover:text-rose-400"
         >
           <LogOut className="h-4 w-4" />
           <span className="hidden md:inline">Logout</span>

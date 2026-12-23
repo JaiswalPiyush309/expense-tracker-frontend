@@ -35,7 +35,7 @@ export function AssetAllocationCard({ allocation, totalValue }: Props) {
     }) ?? [];
 
   return (
-    <div className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs dark:border-white/[0.08] dark:bg-[#121629]">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
@@ -50,43 +50,48 @@ export function AssetAllocationCard({ allocation, totalValue }: Props) {
       </div>
 
       {/* Center Donut Chart */}
-      <div className="relative mx-auto my-4 flex h-36 w-36 items-center justify-center">
-        {!allocation ? (
-          <div className="animate-pulse h-full w-full rounded-full bg-slate-100 dark:bg-slate-800" />
-        ) : (
-          <svg className="h-full w-full -rotate-90" viewBox="0 0 36 36">
-            {/* Track */}
-            <circle
-              cx="18"
-              cy="18"
-              r="14"
-              fill="none"
-              className="stroke-slate-100 dark:stroke-slate-800"
-              strokeWidth="4.5"
-            />
-            {segments.map((seg, i) => (
+      <div className="my-4">
+        <div className="relative mx-auto flex h-36 w-36 items-center justify-center">
+          {!allocation ? (
+            <div className="animate-pulse h-full w-full rounded-full bg-slate-100 dark:bg-slate-800" />
+          ) : (
+            <svg className="h-full w-full -rotate-90" viewBox="0 0 36 36">
+              {/* Track */}
               <circle
-                key={i}
                 cx="18"
                 cy="18"
                 r="14"
                 fill="none"
-                stroke={seg.color}
+                className="stroke-slate-100 dark:stroke-slate-800"
                 strokeWidth="4.5"
-                strokeDasharray={`${seg.dasharray} ${CIRCUM}`}
-                strokeDashoffset={seg.dashoffset}
               />
-            ))}
-          </svg>
-        )}
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-base font-bold text-slate-900 dark:text-white">
-            {totalValue !== null ? formatTotalValue(totalValue) : "—"}
-          </span>
-          <span className="text-[10px] font-medium text-slate-400">
-            Total Capital
-          </span>
+              {segments.map((seg, i) => (
+                <circle
+                  key={i}
+                  cx="18"
+                  cy="18"
+                  r="14"
+                  fill="none"
+                  stroke={seg.color}
+                  strokeWidth="4.5"
+                  strokeDasharray={`${seg.dasharray} ${CIRCUM}`}
+                  strokeDashoffset={seg.dashoffset}
+                />
+              ))}
+            </svg>
+          )}
+          <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span className="whitespace-nowrap text-base font-bold tabular-nums text-slate-900 dark:text-white">
+              {totalValue !== null ? formatTotalValue(totalValue) : "—"}
+            </span>
+            <span className="text-[10px] font-medium text-slate-400">
+              Total Capital
+            </span>
+          </div>
         </div>
+        <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-400 dark:text-slate-500">
+          Other asset classes (Mutual Funds, ETFs, Bonds) will appear here once added.
+        </p>
       </div>
 
       {/* Breakdown Rows */}

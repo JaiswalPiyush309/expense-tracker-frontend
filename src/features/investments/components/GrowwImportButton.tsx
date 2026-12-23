@@ -6,23 +6,37 @@ import { getAccountDropdownOptions, type AccountDropdownOption } from "@/feature
 
 interface Props {
   onImported: () => void;
+  showAccountSelect?: boolean;
+  selectedAccountId?: string;
+  onAccountChange?: (accountId: string) => void;
 }
 
-export function GrowwImportButton({ onImported }: Props) {
+export function GrowwImportButton({
+  onImported,
+  showAccountSelect = true,
+  selectedAccountId,
+  onAccountChange,
+}: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isImporting, setIsImporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<GrowwImportResult | null>(null);
   const [accounts, setAccounts] = useState<AccountDropdownOption[]>([]);
-  const [accountId, setAccountId] = useState("");
+  const [internalAccountId, setInternalAccountId] = useState("");
+
+  const isControlled = selectedAccountId !== undefined;
+  const accountId = isControlled ? selectedAccountId : internalAccountId;
 
   useEffect(() => {
+    if (!showAccountSelect && isControlled) return;
     getAccountDropdownOptions().then((items) => {
       setAccounts(items);
-      const groww = items.find((item) => /groww/i.test(`${item.name} ${item.bankName ?? ""}`));
-      setAccountId(groww?.id ?? "");
+      if (!isControlled) {
+        const groww = items.find((item) => /groww/i.test(`${item.name} ${item.bankName ?? ""}`));
+        setInternalAccountId(groww?.id ?? "");
+      }
     }).catch(() => setAccounts([]));
-  }, []);
+  }, [showAccountSelect, isControlled]);
 
   async function handleFile(file?: File) {
     if (!file) return;
@@ -42,11 +56,21 @@ export function GrowwImportButton({ onImported }: Props) {
   }
 
   return (
-    <div className="relative">
-      <select aria-label="Account for Groww trade cash movements" value={accountId} onChange={(event) => setAccountId(event.target.value)} className="mr-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200">
-        <option value="">No wallet balance update</option>
-        {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
-      </select>
+    <div className="relative inline-flex items-center gap-2">
+      {showAccountSelect && (
+        <select
+          aria-label="Account for Groww trade cash movements"
+          value={accountId}
+          onChange={(event) => {
+            if (onAccountChange) onAccountChange(event.target.value);
+            else setInternalAccountId(event.target.value);
+          }}
+          className="h-9 rounded-xl border border-slate-200 bg-white px-2.5 text-xs text-slate-700 outline-none focus:border-indigo-500 dark:border-white/10 dark:bg-[#121629] dark:text-slate-200"
+        >
+          <option value="">No wallet balance update</option>
+          {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
+        </select>
+      )}
       <input
         ref={inputRef}
         type="file"
@@ -59,7 +83,7 @@ export function GrowwImportButton({ onImported }: Props) {
         type="button"
         disabled={isImporting}
         onClick={() => inputRef.current?.click()}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 disabled:opacity-60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+        className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-300 bg-transparent px-3.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-60 dark:border-white/15 dark:text-slate-200 dark:hover:bg-white/5"
       >
         <span aria-hidden="true">↑</span>
         <span>{isImporting ? "Importing…" : "Import Groww trades"}</span>

@@ -20,7 +20,7 @@ function fmt(n: number): string {
 
 export function TopHoldingsTableCard({ holdings, isLoading }: Props) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-2xs dark:border-slate-800 dark:bg-slate-900">
+    <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-2xs dark:border-white/[0.08] dark:bg-[#121629]">
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4 dark:border-slate-800">
         <div>
@@ -117,39 +117,39 @@ export function TopHoldingsTableCard({ holdings, isLoading }: Props) {
                   </td>
 
                   {/* Qty */}
-                  <td className="py-3.5 px-3 text-right font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="whitespace-nowrap py-3.5 px-3 text-right font-semibold tabular-nums text-slate-800 dark:text-slate-200">
                     {totalQty}
                   </td>
 
                   {/* Avg Buy */}
-                  <td className="py-3.5 px-3 text-right text-slate-600 dark:text-slate-400">
+                  <td className="whitespace-nowrap py-3.5 px-3 text-right tabular-nums text-slate-600 dark:text-slate-400">
                     {fmt(stock.averagePrice)}
                   </td>
 
                   {/* Invested */}
-                  <td className="py-3.5 px-3 text-right font-bold text-slate-900 dark:text-white">
+                  <td className="whitespace-nowrap py-3.5 px-3 text-right font-bold tabular-nums text-slate-900 dark:text-white">
                     {fmt(stock.investedAmount)}
                   </td>
 
                   {/* Current Value */}
-                  <td className="py-3.5 px-3 text-right font-bold text-slate-900 dark:text-white">
+                  <td className="whitespace-nowrap py-3.5 px-3 text-right font-bold tabular-nums text-slate-900 dark:text-white">
                     {fmt(stock.currentValue)}
                   </td>
 
                   {/* Unrealized P&L */}
                   <td
-                    className={`py-3.5 px-3 text-right font-bold ${
+                    className={`whitespace-nowrap py-3.5 px-3 text-right font-bold tabular-nums ${
                       pnlPositive
                         ? "text-emerald-600 dark:text-emerald-400"
                         : "text-rose-600 dark:text-rose-400"
                     }`}
                   >
-                    {pnlPositive ? "+" : ""}₹
+                    {pnlPositive ? "+" : "-"}₹
                     {fmt(Math.abs(stock.unrealizedPnl))}
                   </td>
 
                   {/* Total Returns Pill */}
-                  <td className="py-3.5 px-3 text-right">
+                  <td className="whitespace-nowrap py-3.5 px-3 text-right tabular-nums">
                     <span
                       className={`inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                         retPositive

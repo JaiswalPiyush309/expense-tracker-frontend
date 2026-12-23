@@ -21,10 +21,10 @@ export default function SidebarNavItem({
       title={collapsed ? item.label : undefined}
       aria-label={collapsed ? item.label : undefined}
       aria-current={isActive ? "page" : undefined}
-      className={`group flex min-h-9 items-center gap-2.5 rounded-md px-2.5 text-xs font-bold transition-colors ${
+      className={`group flex min-h-9 items-center gap-2.5 rounded-md border-l-2 px-2.5 text-xs font-semibold transition-colors ${
         isActive
-          ? "bg-indigo-400 text-white shadow-sm"
-          : "text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+          ? "border-indigo-500 bg-indigo-500/15 text-indigo-700 dark:border-[#6366f1] dark:bg-indigo-500/15 dark:text-indigo-200"
+          : "border-transparent text-slate-600 hover:bg-indigo-50 hover:text-indigo-700 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-white"
       } ${collapsed ? "justify-center px-0" : ""}`}
     >
       <Icon

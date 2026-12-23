@@ -44,11 +44,11 @@ export function ShareMarketDashboardView() {
       {isLoading && !data ? (
         <div className="space-y-5">
           <SkeletonCard variant="kpi" />
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="lg:col-span-8">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-10">
+            <div className="lg:col-span-7">
               <SkeletonCard variant="chart" />
             </div>
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-3">
               <SkeletonCard variant="card" />
             </div>
           </div>
@@ -60,15 +60,15 @@ export function ShareMarketDashboardView() {
         </div>
       ) : (
         <>
-          {/* 6-Card KPI Strip */}
+          {/* 2-Tier KPI Strip */}
           <InvestmentKpiGrid kpis={data?.kpis ?? null} />
 
-          {/* Row 1: Portfolio Growth vs Benchmark (8 cols) + Asset Allocation (4 cols) */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <div className="lg:col-span-8">
+          {/* Row 1: Portfolio Growth (70%) + Asset Allocation (30%) */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-10">
+            <div className="lg:col-span-7">
               <PortfolioGrowthChartCard growth={data?.portfolioGrowth ?? null} />
             </div>
-            <div className="lg:col-span-4">
+            <div className="lg:col-span-3">
               <AssetAllocationCard
                 allocation={data?.assetAllocation ?? null}
                 totalValue={data?.kpis?.portfolioValue ?? null}
